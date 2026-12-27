@@ -176,6 +176,29 @@ probe "25 ManagedRuntime imported in queries" "no-restricted-imports" src/server
   'import { ManagedRuntime } from "effect";
 export { ManagedRuntime };'
 
+probe "26 Effect.runSync outside serialization" "no-restricted-properties" src/features/todo/probe-model.ts \
+  'import { Effect } from "effect";
+const value = Effect.runSync(Effect.succeed(1));
+export { value };'
+
+probe "26 Effect.runSync outside serialization" "no-restricted-properties" src/features/todo/probe-provider.tsx \
+  'import { Effect } from "effect";
+const value = Effect.runSync(Effect.succeed(1));
+export { value };'
+
+probe "27 DateTime.fromDateUnsafe in domain" "no-restricted-properties" src/domain/probe.ts \
+  'import { DateTime } from "effect";
+const fromDate = DateTime.fromDateUnsafe;
+export { fromDate };'
+
+probe "28 chrono-node in domain or features" "no-restricted-imports" src/domain/probe.ts \
+  'import { parseDate } from "chrono-node";
+export { parseDate };'
+
+probe "28 chrono-node in domain or features" "no-restricted-imports" src/features/todo/probe-view.tsx \
+  'import { parseDate } from "chrono-node";
+export { parseDate };'
+
 cp "$TABLE" "$TABLE.bak"
 sed -i.tmp 's/  title: text().notNull(),/  note: text(),\n  title: text().notNull(),/' "$TABLE" && rm -f "$TABLE.tmp"
 expect_fail "9 schema change without a committed migration" "migration.sql" npm run --silent migrations:check

@@ -192,6 +192,16 @@
         "object": "Match",
         "property": "orElse",
         "message": "Match every case; a fallback hides a missing transition."
+      },
+      {
+        "object": "Effect",
+        "property": "runSync",
+        "message": "Compose Effects instead of calling Effect.runSync; only src/domain/*-serialization.ts may run Effect synchronously."
+      },
+      {
+        "object": "DateTime",
+        "property": "fromDateUnsafe",
+        "message": "Use DateTime.make instead of DateTime.fromDateUnsafe."
       }
     ]
   },
@@ -254,6 +264,10 @@
               {
                 "name": "drizzle-orm/sqlite-core",
                 "message": "Tables are declared only in src/server/*/*-table.ts."
+              },
+              {
+                "name": "chrono-node",
+                "message": "Keep natural-language date parsers out of client/domain layers to avoid bundling them into the browser."
               }
             ],
             "patterns": [
@@ -353,6 +367,10 @@
               {
                 "name": "drizzle-orm/sqlite-core",
                 "message": "Tables are declared only in src/server/*/*-table.ts."
+              },
+              {
+                "name": "chrono-node",
+                "message": "Keep natural-language date parsers out of client/domain layers to avoid bundling them into the browser."
               }
             ],
             "patterns": [
@@ -410,6 +428,10 @@
                 "name": "#/domain/todo.ts",
                 "importNames": ["Todo", "TodoList"],
                 "message": "Models hold UI state, never server data."
+              },
+              {
+                "name": "chrono-node",
+                "message": "Keep natural-language date parsers out of client/domain layers to avoid bundling them into the browser."
               }
             ],
             "patterns": [
@@ -472,6 +494,10 @@
               {
                 "name": "drizzle-orm/sqlite-core",
                 "message": "Tables are declared only in src/server/*/*-table.ts."
+              },
+              {
+                "name": "chrono-node",
+                "message": "Keep natural-language date parsers out of client/domain layers to avoid bundling them into the browser."
               }
             ],
             "patterns": [
@@ -730,6 +756,10 @@
               {
                 "name": "drizzle-orm/sqlite-core",
                 "message": "Tables are declared only in src/server/*/*-table.ts."
+              },
+              {
+                "name": "chrono-node",
+                "message": "Keep natural-language date parsers out of client/domain layers to avoid bundling them into the browser."
               }
             ],
             "patterns": [
@@ -750,6 +780,24 @@
                 "message": "The domain stays pure and free of Node built-ins."
               }
             ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/domain/*-serialization.ts"],
+      "rules": {
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "Match",
+            "property": "orElse",
+            "message": "Match every case; a fallback hides a missing transition."
+          },
+          {
+            "object": "DateTime",
+            "property": "fromDateUnsafe",
+            "message": "Use DateTime.make instead of DateTime.fromDateUnsafe."
           }
         ]
       }
