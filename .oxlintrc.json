@@ -113,6 +113,19 @@
         "variables": false
       }
     ],
+    "eslint/max-depth": ["error", 2],
+    "eslint/no-nested-ternary": "error",
+    "eslint/no-param-reassign": "error",
+    "eslint/id-denylist": [
+      "error",
+      "info",
+      "handle",
+      "util",
+      "utils",
+      "manager",
+      "helper",
+      "helpers"
+    ],
     "import/exports-last": "off",
     "import/group-exports": "off",
     "react/jsx-no-literals": "off",
@@ -124,8 +137,29 @@
         "paths": [
           {
             "name": "react",
-            "importNames": ["useState", "useEffect", "useReducer"],
-            "message": "Client state lives in the feature provider's useReducer."
+            "importNames": [
+              "useState",
+              "useEffect",
+              "useReducer",
+              "useRef",
+              "useLayoutEffect",
+              "useSyncExternalStore",
+              "useImperativeHandle",
+              "useMemo",
+              "useCallback",
+              "createContext",
+              "useContext"
+            ],
+            "message": "React Compiler replaces useMemo/useCallback; state, context, and refs live only in feature providers."
+          },
+          {
+            "name": "effect",
+            "importNames": ["ManagedRuntime"],
+            "message": "Only src/server/runtime.ts and src/cli.ts create a ManagedRuntime."
+          },
+          {
+            "name": "react-aria-components",
+            "message": "Wrap React Aria primitives inside src/components/ui/; feature views use #/components/ui/."
           },
           {
             "name": "drizzle-orm/effect-sqlite-node",
@@ -143,6 +177,12 @@
             "name": "drizzle-orm/sqlite-core",
             "message": "Tables are declared only in src/server/*/*-table.ts."
           }
+        ],
+        "patterns": [
+          {
+            "regex": "^#/server/db/",
+            "message": "Only src/server/runtime.ts and src/server/*/*-queries.ts access src/server/db."
+          }
         ]
       }
     ],
@@ -152,39 +192,24 @@
         "object": "Match",
         "property": "orElse",
         "message": "Match every case; a fallback hides a missing transition."
+      },
+      {
+        "object": "Effect",
+        "property": "runSync",
+        "message": "Compose Effects instead of calling Effect.runSync; only src/domain/*-serialization.ts may run Effect synchronously."
+      },
+      {
+        "object": "DateTime",
+        "property": "fromDateUnsafe",
+        "message": "Use DateTime.make instead of DateTime.fromDateUnsafe."
       }
     ]
   },
   "overrides": [
     {
-      "files": ["src/components/ui/**"],
-      "rules": {
-        "react/forbid-component-props": "off",
-        "react/jsx-props-no-spreading": "off"
-      }
-    },
-    {
       "files": ["src/**/*-error.ts"],
       "rules": {
         "unicorn/throw-new-error": "off"
-      }
-    },
-    {
-      "files": ["src/routes/**"],
-      "rules": {
-        "react/only-export-components": "off"
-      }
-    },
-    {
-      "files": ["src/features/*/*-model.ts"],
-      "rules": {
-        "typescript/no-generated-empty-object-type": "off"
-      }
-    },
-    {
-      "files": ["src/features/*/*-provider.tsx"],
-      "rules": {
-        "react/only-export-components": "off"
       }
     },
     {
@@ -194,21 +219,134 @@
       }
     },
     {
-      "files": ["src/**/*.test.ts"],
-      "plugins": ["vitest"],
-      "rules": {}
-    },
-    {
-      "files": ["src/features/**"],
+      "files": ["src/components/ui/**"],
       "rules": {
+        "react/forbid-component-props": "off",
+        "react/jsx-props-no-spreading": "off",
         "no-restricted-imports": [
           "error",
           {
             "paths": [
               {
                 "name": "react",
-                "importNames": ["useState", "useEffect", "useReducer"],
-                "message": "Client state lives in the feature provider's useReducer."
+                "importNames": [
+                  "useState",
+                  "useEffect",
+                  "useReducer",
+                  "useRef",
+                  "useLayoutEffect",
+                  "useSyncExternalStore",
+                  "useImperativeHandle",
+                  "useMemo",
+                  "useCallback",
+                  "createContext",
+                  "useContext"
+                ],
+                "message": "React Compiler replaces useMemo/useCallback; state, context, and refs live only in feature providers."
+              },
+              {
+                "name": "effect",
+                "importNames": ["ManagedRuntime"],
+                "message": "Only src/server/runtime.ts and src/cli.ts create a ManagedRuntime."
+              },
+              {
+                "name": "drizzle-orm/effect-sqlite-node",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "@effect/sql-sqlite-node",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "better-sqlite3",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "drizzle-orm/sqlite-core",
+                "message": "Tables are declared only in src/server/*/*-table.ts."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^#/domain/",
+                "message": "UI primitives stay independent of domain models."
+              },
+              {
+                "regex": "^#/features/",
+                "message": "UI primitives stay independent of feature modules."
+              },
+              {
+                "regex": "^#/server/",
+                "message": "UI primitives stay independent of the server."
+              },
+              {
+                "regex": "^drizzle-orm(/|$)",
+                "message": "UI primitives stay independent of Drizzle."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/**"],
+      "rules": {
+        "react/forbid-elements": [
+          "error",
+          {
+            "forbid": [
+              {
+                "element": "button",
+                "message": "Use Button from #/components/ui/button.tsx instead of raw <button>."
+              },
+              {
+                "element": "input",
+                "message": "Use Input or TextField from #/components/ui/ instead of raw <input>."
+              },
+              {
+                "element": "form",
+                "message": "Use Form from #/components/ui/form.tsx instead of raw <form>."
+              },
+              {
+                "element": "select",
+                "message": "Wrap form controls inside #/components/ui/ instead of raw <select>."
+              },
+              {
+                "element": "textarea",
+                "message": "Wrap form controls inside #/components/ui/ instead of raw <textarea>."
+              }
+            ]
+          }
+        ],
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": [
+                  "useState",
+                  "useEffect",
+                  "useReducer",
+                  "useRef",
+                  "useLayoutEffect",
+                  "useSyncExternalStore",
+                  "useImperativeHandle",
+                  "useMemo",
+                  "useCallback",
+                  "createContext",
+                  "useContext"
+                ],
+                "message": "React Compiler replaces useMemo/useCallback; state, context, and refs live only in feature providers."
+              },
+              {
+                "name": "effect",
+                "importNames": ["ManagedRuntime"],
+                "message": "Only src/server/runtime.ts and src/cli.ts create a ManagedRuntime."
+              },
+              {
+                "name": "react-aria-components",
+                "message": "Wrap React Aria primitives inside src/components/ui/; feature views use #/components/ui/."
               },
               {
                 "name": "drizzle-orm/effect-sqlite-node",
@@ -242,47 +380,9 @@
       }
     },
     {
-      "files": ["src/routes/**/*.tsx"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "paths": [
-              {
-                "name": "react",
-                "importNames": ["useState", "useEffect", "useReducer"],
-                "message": "Client state lives in the feature provider's useReducer."
-              },
-              {
-                "name": "drizzle-orm/effect-sqlite-node",
-                "message": "Only src/server/db opens the database."
-              },
-              {
-                "name": "@effect/sql-sqlite-node",
-                "message": "Only src/server/db opens the database."
-              },
-              {
-                "name": "better-sqlite3",
-                "message": "Only src/server/db opens the database."
-              },
-              {
-                "name": "drizzle-orm/sqlite-core",
-                "message": "Tables are declared only in src/server/*/*-table.ts."
-              }
-            ],
-            "patterns": [
-              {
-                "regex": "^drizzle-orm(/|$)",
-                "message": "Views read todos from the route loader, not from Drizzle."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
       "files": ["src/features/*/*-model.ts"],
       "rules": {
+        "typescript/no-generated-empty-object-type": "off",
         "no-restricted-imports": [
           "error",
           {
@@ -290,6 +390,15 @@
               {
                 "name": "react",
                 "message": "Models, the server and the domain stay free of React."
+              },
+              {
+                "name": "effect",
+                "importNames": ["ManagedRuntime"],
+                "message": "Only src/server/runtime.ts and src/cli.ts create a ManagedRuntime."
+              },
+              {
+                "name": "react-aria-components",
+                "message": "Wrap React Aria primitives inside src/components/ui/; feature views use #/components/ui/."
               },
               {
                 "name": "drizzle-orm/effect-sqlite-node",
@@ -330,10 +439,34 @@
     {
       "files": ["src/features/*/*-provider.tsx"],
       "rules": {
+        "react/only-export-components": "off",
         "no-restricted-imports": [
           "error",
           {
             "paths": [
+              {
+                "name": "react",
+                "importNames": [
+                  "useState",
+                  "useMemo",
+                  "useCallback",
+                  "useRef",
+                  "useLayoutEffect",
+                  "useSyncExternalStore",
+                  "useImperativeHandle",
+                  "useContext"
+                ],
+                "message": "React Compiler replaces useMemo/useCallback; providers use useReducer, useEffect, createContext, and use."
+              },
+              {
+                "name": "effect",
+                "importNames": ["ManagedRuntime"],
+                "message": "Only src/server/runtime.ts and src/cli.ts create a ManagedRuntime."
+              },
+              {
+                "name": "react-aria-components",
+                "message": "Wrap React Aria primitives inside src/components/ui/; feature views use #/components/ui/."
+              },
               {
                 "name": "drizzle-orm/effect-sqlite-node",
                 "message": "Only src/server/db opens the database."
@@ -355,6 +488,22 @@
               {
                 "regex": "^drizzle-orm(/|$)",
                 "message": "Views read todos from the route loader, not from Drizzle."
+              },
+              {
+                "regex": "^#/server/db/",
+                "message": "Feature providers may only call #/server/*/*-functions.ts."
+              },
+              {
+                "regex": "^#/server/runtime",
+                "message": "Feature providers may only call #/server/*/*-functions.ts."
+              },
+              {
+                "regex": "^#/server/[^/]+/.*-queries",
+                "message": "Feature providers may only call #/server/*/*-functions.ts."
+              },
+              {
+                "regex": "^#/server/[^/]+/.*-table",
+                "message": "Feature providers may only call #/server/*/*-functions.ts."
               }
             ]
           }
@@ -362,7 +511,194 @@
       }
     },
     {
-      "files": ["src/server/**", "src/domain/**"],
+      "files": ["src/routes/**/*.tsx"],
+      "rules": {
+        "react/only-export-components": "off",
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": [
+                  "useState",
+                  "useEffect",
+                  "useReducer",
+                  "useRef",
+                  "useLayoutEffect",
+                  "useSyncExternalStore",
+                  "useImperativeHandle",
+                  "useMemo",
+                  "useCallback",
+                  "createContext",
+                  "useContext"
+                ],
+                "message": "React Compiler replaces useMemo/useCallback; state, context, and refs live only in feature providers."
+              },
+              {
+                "name": "effect",
+                "importNames": ["ManagedRuntime"],
+                "message": "Only src/server/runtime.ts and src/cli.ts create a ManagedRuntime."
+              },
+              {
+                "name": "react-aria-components",
+                "message": "Wrap React Aria primitives inside src/components/ui/; feature views use #/components/ui/."
+              },
+              {
+                "name": "drizzle-orm/effect-sqlite-node",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "@effect/sql-sqlite-node",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "better-sqlite3",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "drizzle-orm/sqlite-core",
+                "message": "Tables are declared only in src/server/*/*-table.ts."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^drizzle-orm(/|$)",
+                "message": "Views read todos from the route loader, not from Drizzle."
+              },
+              {
+                "regex": "^#/server/db/",
+                "message": "Routes may only call #/server/*/*-functions.ts."
+              },
+              {
+                "regex": "^#/server/runtime",
+                "message": "Routes may only call #/server/*/*-functions.ts."
+              },
+              {
+                "regex": "^#/server/[^/]+/.*-queries",
+                "message": "Routes may only call #/server/*/*-functions.ts."
+              },
+              {
+                "regex": "^#/server/[^/]+/.*-table",
+                "message": "Routes may only call #/server/*/*-functions.ts."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/routes/api/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "message": "API routes stay free of React."
+              },
+              {
+                "name": "effect",
+                "importNames": ["ManagedRuntime"],
+                "message": "Only src/server/runtime.ts and src/cli.ts create a ManagedRuntime."
+              },
+              {
+                "name": "react-aria-components",
+                "message": "Wrap React Aria primitives inside src/components/ui/; feature views use #/components/ui/."
+              },
+              {
+                "name": "drizzle-orm/effect-sqlite-node",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "@effect/sql-sqlite-node",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "better-sqlite3",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "drizzle-orm/sqlite-core",
+                "message": "Tables are declared only in src/server/*/*-table.ts."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^#/features/",
+                "message": "API routes never depend on features."
+              },
+              {
+                "regex": "^drizzle-orm(/|$)",
+                "message": "API routes delegate queries to #/server/*/*-queries.ts."
+              },
+              {
+                "regex": "^#/server/db/",
+                "message": "Only src/server/runtime.ts and src/server/*/*-queries.ts access src/server/db."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/cli.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "message": "The CLI stays free of React."
+              },
+              {
+                "name": "effect",
+                "importNames": ["ManagedRuntime"],
+                "message": "Only src/server/runtime.ts creates a ManagedRuntime."
+              },
+              {
+                "name": "react-aria-components",
+                "message": "Wrap React Aria primitives inside src/components/ui/; feature views use #/components/ui/."
+              },
+              {
+                "name": "drizzle-orm/effect-sqlite-node",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "@effect/sql-sqlite-node",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "better-sqlite3",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "drizzle-orm/sqlite-core",
+                "message": "Tables are declared only in src/server/*/*-table.ts."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^#/features/",
+                "message": "The CLI never depends on features."
+              },
+              {
+                "regex": "^drizzle-orm(/|$)",
+                "message": "The CLI delegates queries to #/server/*/*-queries.ts."
+              },
+              {
+                "regex": "^#/server/db/",
+                "message": "Only src/server/runtime.ts and src/server/*/*-queries.ts access src/server/db."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/domain/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -371,6 +707,197 @@
               {
                 "name": "react",
                 "message": "Models, the server and the domain stay free of React."
+              },
+              {
+                "name": "effect",
+                "importNames": ["ManagedRuntime"],
+                "message": "Only src/server/runtime.ts and src/cli.ts create a ManagedRuntime."
+              },
+              {
+                "name": "react-aria-components",
+                "message": "Wrap React Aria primitives inside src/components/ui/; feature views use #/components/ui/."
+              },
+              {
+                "name": "commander",
+                "message": "The domain stays free of CLI frameworks."
+              },
+              {
+                "name": "@tanstack/react-start",
+                "message": "The domain stays free of TanStack Start."
+              },
+              {
+                "name": "drizzle-orm/effect-sqlite-node",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "@effect/sql-sqlite-node",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "better-sqlite3",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "drizzle-orm/sqlite-core",
+                "message": "Tables are declared only in src/server/*/*-table.ts."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^#/features/",
+                "message": "The server and the domain never depend on features."
+              },
+              {
+                "regex": "^#/server/",
+                "message": "The domain never depends on the server."
+              },
+              {
+                "regex": "^drizzle-orm(/|$)",
+                "message": "The domain never depends on Drizzle."
+              },
+              {
+                "regex": "^node:",
+                "message": "The domain stays pure and free of Node built-ins."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/domain/*-serialization.ts"],
+      "rules": {
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "Match",
+            "property": "orElse",
+            "message": "Match every case; a fallback hides a missing transition."
+          },
+          {
+            "object": "DateTime",
+            "property": "fromDateUnsafe",
+            "message": "Use DateTime.make instead of DateTime.fromDateUnsafe."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/server/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "message": "Models, the server and the domain stay free of React."
+              },
+              {
+                "name": "effect",
+                "importNames": ["ManagedRuntime"],
+                "message": "Only src/server/runtime.ts and src/cli.ts create a ManagedRuntime."
+              },
+              {
+                "name": "react-aria-components",
+                "message": "Wrap React Aria primitives inside src/components/ui/; feature views use #/components/ui/."
+              },
+              {
+                "name": "drizzle-orm/effect-sqlite-node",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "@effect/sql-sqlite-node",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "better-sqlite3",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "drizzle-orm/sqlite-core",
+                "message": "Tables are declared only in src/server/*/*-table.ts."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^#/features/",
+                "message": "The server and the domain never depend on features."
+              },
+              {
+                "regex": "^#/server/db/",
+                "message": "Only src/server/runtime.ts and src/server/*/*-queries.ts access src/server/db."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/server/runtime.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "message": "Models, the server and the domain stay free of React."
+              },
+              {
+                "name": "react-aria-components",
+                "message": "Wrap React Aria primitives inside src/components/ui/; feature views use #/components/ui/."
+              },
+              {
+                "name": "drizzle-orm/effect-sqlite-node",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "@effect/sql-sqlite-node",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "better-sqlite3",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "drizzle-orm/sqlite-core",
+                "message": "Tables are declared only in src/server/*/*-table.ts."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^#/features/",
+                "message": "The server and the domain never depend on features."
+              },
+              {
+                "regex": "^drizzle-orm(/|$)",
+                "message": "Only queries use Drizzle directly."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/server/*/*-queries.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "message": "Models, the server and the domain stay free of React."
+              },
+              {
+                "name": "effect",
+                "importNames": ["ManagedRuntime"],
+                "message": "Only src/server/runtime.ts and src/cli.ts create a ManagedRuntime."
+              },
+              {
+                "name": "react-aria-components",
+                "message": "Wrap React Aria primitives inside src/components/ui/; feature views use #/components/ui/."
               },
               {
                 "name": "drizzle-orm/effect-sqlite-node",
@@ -400,6 +927,61 @@
       }
     },
     {
+      "files": ["src/server/*/*-functions.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "message": "Models, the server and the domain stay free of React."
+              },
+              {
+                "name": "effect",
+                "importNames": ["ManagedRuntime"],
+                "message": "Only src/server/runtime.ts and src/cli.ts create a ManagedRuntime."
+              },
+              {
+                "name": "react-aria-components",
+                "message": "Wrap React Aria primitives inside src/components/ui/; feature views use #/components/ui/."
+              },
+              {
+                "name": "drizzle-orm/effect-sqlite-node",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "@effect/sql-sqlite-node",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "better-sqlite3",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "drizzle-orm/sqlite-core",
+                "message": "Tables are declared only in src/server/*/*-table.ts."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^#/features/",
+                "message": "The server and the domain never depend on features."
+              },
+              {
+                "regex": "^drizzle-orm(/|$)",
+                "message": "Server functions delegate queries to #/server/*/*-queries.ts."
+              },
+              {
+                "regex": "^#/server/db/",
+                "message": "Only src/server/runtime.ts and src/server/*/*-queries.ts access src/server/db."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["src/server/db/**"],
       "rules": {
         "no-restricted-imports": [
@@ -409,6 +991,15 @@
               {
                 "name": "react",
                 "message": "Models, the server and the domain stay free of React."
+              },
+              {
+                "name": "effect",
+                "importNames": ["ManagedRuntime"],
+                "message": "Only src/server/runtime.ts and src/cli.ts create a ManagedRuntime."
+              },
+              {
+                "name": "react-aria-components",
+                "message": "Wrap React Aria primitives inside src/components/ui/; feature views use #/components/ui/."
               },
               {
                 "name": "drizzle-orm/sqlite-core",
@@ -437,6 +1028,15 @@
                 "message": "Models, the server and the domain stay free of React."
               },
               {
+                "name": "effect",
+                "importNames": ["ManagedRuntime"],
+                "message": "Only src/server/runtime.ts and src/cli.ts create a ManagedRuntime."
+              },
+              {
+                "name": "react-aria-components",
+                "message": "Wrap React Aria primitives inside src/components/ui/; feature views use #/components/ui/."
+              },
+              {
                 "name": "drizzle-orm/effect-sqlite-node",
                 "message": "Only src/server/db opens the database."
               },
@@ -453,6 +1053,44 @@
               {
                 "regex": "^#/features/",
                 "message": "The server and the domain never depend on features."
+              },
+              {
+                "regex": "^#/server/db/",
+                "message": "Only src/server/runtime.ts and src/server/*/*-queries.ts access src/server/db."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/**/*.test.ts"],
+      "plugins": ["vitest"],
+      "rules": {
+        "vitest/no-importing-vitest-globals": "off",
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react-aria-components",
+                "message": "Wrap React Aria primitives inside src/components/ui/; feature views use #/components/ui/."
+              },
+              {
+                "name": "drizzle-orm/effect-sqlite-node",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "@effect/sql-sqlite-node",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "better-sqlite3",
+                "message": "Only src/server/db opens the database."
+              },
+              {
+                "name": "drizzle-orm/sqlite-core",
+                "message": "Tables are declared only in src/server/*/*-table.ts."
               }
             ]
           }
