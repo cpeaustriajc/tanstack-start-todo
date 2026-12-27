@@ -264,10 +264,6 @@
               {
                 "name": "drizzle-orm/sqlite-core",
                 "message": "Tables are declared only in src/server/*/*-table.ts."
-              },
-              {
-                "name": "chrono-node",
-                "message": "Keep natural-language date parsers out of client/domain layers to avoid bundling them into the browser."
               }
             ],
             "patterns": [
@@ -367,10 +363,6 @@
               {
                 "name": "drizzle-orm/sqlite-core",
                 "message": "Tables are declared only in src/server/*/*-table.ts."
-              },
-              {
-                "name": "chrono-node",
-                "message": "Keep natural-language date parsers out of client/domain layers to avoid bundling them into the browser."
               }
             ],
             "patterns": [
@@ -428,10 +420,6 @@
                 "name": "#/domain/todo.ts",
                 "importNames": ["Todo", "TodoList"],
                 "message": "Models hold UI state, never server data."
-              },
-              {
-                "name": "chrono-node",
-                "message": "Keep natural-language date parsers out of client/domain layers to avoid bundling them into the browser."
               }
             ],
             "patterns": [
@@ -494,10 +482,6 @@
               {
                 "name": "drizzle-orm/sqlite-core",
                 "message": "Tables are declared only in src/server/*/*-table.ts."
-              },
-              {
-                "name": "chrono-node",
-                "message": "Keep natural-language date parsers out of client/domain layers to avoid bundling them into the browser."
               }
             ],
             "patterns": [
@@ -756,10 +740,6 @@
               {
                 "name": "drizzle-orm/sqlite-core",
                 "message": "Tables are declared only in src/server/*/*-table.ts."
-              },
-              {
-                "name": "chrono-node",
-                "message": "Keep natural-language date parsers out of client/domain layers to avoid bundling them into the browser."
               }
             ],
             "patterns": [

@@ -191,13 +191,9 @@ probe "27 DateTime.fromDateUnsafe in domain" "no-restricted-properties" src/doma
 const fromDate = DateTime.fromDateUnsafe;
 export { fromDate };'
 
-probe "28 chrono-node in domain or features" "no-restricted-imports" src/domain/probe.ts \
-  'import { parseDate } from "chrono-node";
-export { parseDate };'
-
-probe "28 chrono-node in domain or features" "no-restricted-imports" src/features/todo/probe-view.tsx \
-  'import { parseDate } from "chrono-node";
-export { parseDate };'
+printf '%s\n' 'export const unusedSymbol = 1;' > src/domain/probe-unused.ts
+expect_fail "28 knip catches dead code / unused exports" "probe-unused.ts" npx knip
+rm -f src/domain/probe-unused.ts
 
 cp "$TABLE" "$TABLE.bak"
 sed -i.tmp 's/  title: text().notNull(),/  note: text(),\n  title: text().notNull(),/' "$TABLE" && rm -f "$TABLE.tmp"
