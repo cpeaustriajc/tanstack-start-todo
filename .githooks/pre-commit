@@ -1,2 +1,7 @@
 #!/bin/sh
-exec npm run --silent verify
+set -eu
+npm run --silent routes
+npm run --silent migrations:check
+npm run --silent check
+npm run --silent knip
+npm run --silent test

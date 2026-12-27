@@ -15,7 +15,12 @@
     "routes": "tsr generate",
     "migrations:check": "drizzle-kit generate && git diff --exit-code -- src/server/db/migrations && ! git ls-files --others --exclude-standard -- src/server/db/migrations | grep . && drizzle-kit check",
     "format": "oxfmt",
-    "verify": "tsr generate && npm run --silent migrations:check && oxfmt --check && effect-tsgo oxlint --type-aware && effect-tsgo tsc -p tsconfig.json && effect-tsgo tsrs -p tsconfig.json && vitest run --passWithNoTests"
+    "format:check": "oxfmt --check",
+    "lint": "effect-tsgo oxlint --type-aware",
+    "typecheck": "effect-tsgo tsc -p tsconfig.json && effect-tsgo tsrs -p tsconfig.json",
+    "knip": "knip",
+    "test": "vitest run",
+    "check": "npm run --silent format:check && npm run --silent lint && npm run --silent typecheck"
   },
   "dependencies": {
     "@commander-js/extra-typings": "15.0.0",
@@ -24,9 +29,7 @@
     "@tailwindcss/vite": "4.3.4",
     "@tanstack/react-router": "1.170.46",
     "@tanstack/react-start": "1.169.4",
-    "chrono-node": "2.10.3",
     "class-variance-authority": "0.7.1",
-    "cn": "0.5.2",
     "commander": "15.0.0",
     "drizzle-orm": "1.0.0-rc.5",
     "effect": "4.1.2",
@@ -41,7 +44,6 @@
   "devDependencies": {
     "@babel/core": "7.29.13",
     "@effect/tsgo": "0.67.3",
-    "@effect/vitest": "4.1.2",
     "@rolldown/plugin-babel": "0.3.0",
     "@tanstack/router-cli": "1.167.46",
     "@types/babel__core": "7.20.5",
@@ -52,6 +54,7 @@
     "babel-plugin-react-compiler": "1.0.0",
     "drizzle-kit": "1.0.0-rc.5",
     "eslint-plugin-no-comments": "1.2.1",
+    "knip": "6.59.0",
     "oxfmt": "0.76.0",
     "oxlint": "1.91.0",
     "oxlint-tsgolint": "7.0.2005",
