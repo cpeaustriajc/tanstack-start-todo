@@ -1,18 +1,19 @@
 #!/usr/bin/env node
 import { Command } from "@commander-js/extra-typings";
-import { Console, Effect, ManagedRuntime, Option, Schema } from "effect";
+import { Console, Effect, Option, Schema } from "effect";
 
 import { NewTodo, TodoRef } from "#/domain/todo.ts";
 import type { Todo } from "#/domain/todo.ts";
-import { Database } from "#/server/db/database.ts";
+import type { AppServices } from "#/server/runtime.ts";
+import { makeRuntime } from "#/server/runtime.ts";
 import type { TodoQueryError } from "#/server/todo/todo-queries.ts";
 import { findTodos, insertTodo, markTodoDone } from "#/server/todo/todo-queries.ts";
 
-await using runtime = ManagedRuntime.make(Database.layer);
+await using runtime = makeRuntime();
 
 const program = new Command("todo");
 
-const run = <Value>(effect: Effect.Effect<Value, TodoQueryError, Database>) =>
+const run = <Value>(effect: Effect.Effect<Value, TodoQueryError, AppServices>) =>
   runtime.runPromise(
     effect.pipe(
       Effect.catchTag("SchemaError", ({ message }) => Effect.sync(() => program.error(message))),
